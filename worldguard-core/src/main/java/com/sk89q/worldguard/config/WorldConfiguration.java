@@ -31,6 +31,7 @@ import com.sk89q.worldguard.LocalPlayer;
 import com.sk89q.worldguard.blacklist.Blacklist;
 
 import java.io.File;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -183,6 +184,7 @@ public abstract class WorldConfiguration {
     public boolean breakDeniedHoppers;
     public boolean useMaxPriorityAssociation;
     protected Map<String, Integer> maxRegionCounts;
+    protected Map<String, Integer> maxRegionCountBonuses = new HashMap<>();
 
     /**
      * Load the configuration.
@@ -266,6 +268,15 @@ public abstract class WorldConfiguration {
         if (max <= -1) {
             max = maxRegionCountPerPlayer;
         }
-        return max;
+        if (max < 0) {
+            return max;
+        }
+        int bonus = 0;
+        for (Map.Entry<String, Integer> entry : maxRegionCountBonuses.entrySet()) {
+            if (entry.getValue() > bonus && player.hasPermission(entry.getKey())) {
+                bonus = entry.getValue();
+            }
+        }
+        return (int) Math.min(Integer.MAX_VALUE, (long) max + bonus);
     }
 }

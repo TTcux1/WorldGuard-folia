@@ -315,6 +315,24 @@ public class BukkitWorldConfiguration extends YamlWorldConfiguration {
             }
         }
 
+        // Extra regions added on top of the group limit by permission (the highest one wins).
+        // Subscriptions from HyzerCommons grant hyzercommons.subscription.<type>.
+        maxRegionCountBonuses = new HashMap<>();
+        if (getKeys("regions.max-region-count-bonus").isEmpty()) {
+            getString("regions.max-region-count-bonus.ultra.permission", "hyzercommons.subscription.ultra");
+            getInt("regions.max-region-count-bonus.ultra.amount", 20);
+            getString("regions.max-region-count-bonus.plus.permission", "hyzercommons.subscription.plus");
+            getInt("regions.max-region-count-bonus.plus.amount", 5);
+        }
+        for (String key : getKeys("regions.max-region-count-bonus")) {
+            String node = "regions.max-region-count-bonus." + key;
+            String permission = getString(node + ".permission", "");
+            int amount = getInt(node + ".amount", 0);
+            if (!permission.isEmpty() && amount > 0) {
+                maxRegionCountBonuses.put(permission, amount);
+            }
+        }
+
         // useiConomy = getBoolean("iconomy.enable", false);
         // buyOnClaim = getBoolean("iconomy.buy-on-claim", false);
         // buyOnClaimPrice = getDouble("iconomy.buy-on-claim-price", 1.0);

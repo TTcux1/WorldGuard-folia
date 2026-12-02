@@ -29,7 +29,9 @@ import com.sk89q.worldguard.WorldGuard;
 import com.sk89q.worldguard.session.handler.EntryFlag;
 import com.sk89q.worldguard.session.handler.ExitFlag;
 import com.sk89q.worldguard.session.handler.FarewellFlag;
+import com.sk89q.worldguard.session.handler.ClearInventoryFlag;
 import com.sk89q.worldguard.session.handler.FeedFlag;
+import com.sk89q.worldguard.session.handler.FlyFlag;
 import com.sk89q.worldguard.session.handler.GameModeFlag;
 import com.sk89q.worldguard.session.handler.GodMode;
 import com.sk89q.worldguard.session.handler.GreetingFlag;
@@ -92,7 +94,9 @@ public abstract class AbstractSessionManager implements SessionManager {
                 TimeLockFlag.FACTORY,
                 WeatherLockFlag.FACTORY,
                 GodMode.FACTORY,
-                WaterBreathing.FACTORY
+                WaterBreathing.FACTORY,
+                FlyFlag.FACTORY,
+                ClearInventoryFlag.FACTORY
         };
         defaultHandlers.addAll(Arrays.asList(factories));
     }

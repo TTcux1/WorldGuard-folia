@@ -187,6 +187,32 @@ public class BukkitPlayer extends com.sk89q.worldedit.bukkit.BukkitPlayer implem
     }
 
     @Override
+    public boolean getAllowFlight() {
+        return getPlayer().getAllowFlight();
+    }
+
+    @Override
+    public void setAllowFlight(boolean allowFlight) {
+        getPlayer().setAllowFlight(allowFlight);
+    }
+
+    @Override
+    public boolean isFlying() {
+        return getPlayer().isFlying();
+    }
+
+    @Override
+    public void setFlying(boolean flying) {
+        getPlayer().setFlying(flying);
+    }
+
+    @Override
+    public void clearInventory() {
+        getPlayer().getInventory().clear();
+        getPlayer().setItemOnCursor(null);
+    }
+
+    @Override
     public void teleport(Location location, String successMessage, String failMessage) {
         getPlayer().teleportAsync(BukkitAdapter.adapt(location))
                 .thenApply(success -> {

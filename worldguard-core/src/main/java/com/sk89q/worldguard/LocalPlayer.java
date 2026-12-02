@@ -214,6 +214,39 @@ public interface LocalPlayer extends Player, RegionAssociable {
     void resetFallDistance();
 
     /**
+     * Get whether the player is allowed to fly.
+     *
+     * @return true if flight is allowed
+     */
+    boolean getAllowFlight();
+
+    /**
+     * Set whether the player is allowed to fly.
+     *
+     * @param allowFlight true to allow flight
+     */
+    void setAllowFlight(boolean allowFlight);
+
+    /**
+     * Get whether the player is currently flying.
+     *
+     * @return true if flying
+     */
+    boolean isFlying();
+
+    /**
+     * Set whether the player is currently flying.
+     *
+     * @param flying true to make the player fly
+     */
+    void setFlying(boolean flying);
+
+    /**
+     * Clear the player's inventory (including armor and off-hand).
+     */
+    void clearInventory();
+
+    /**
      * Teleport the player, potentially async, displaying the message on a success.
      *  @param location location to teleport to
      * @param successMessage message to display on success

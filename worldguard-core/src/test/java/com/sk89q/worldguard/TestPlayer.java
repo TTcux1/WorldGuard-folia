@@ -184,6 +184,31 @@ public class TestPlayer extends AbstractPlayerActor implements LocalPlayer {
     }
 
     @Override
+    public boolean getAllowFlight() {
+        return false;
+    }
+
+    @Override
+    public void setAllowFlight(boolean allowFlight) {
+
+    }
+
+    @Override
+    public boolean isFlying() {
+        return false;
+    }
+
+    @Override
+    public void setFlying(boolean flying) {
+
+    }
+
+    @Override
+    public void clearInventory() {
+
+    }
+
+    @Override
     public void teleport(Location location, String successMessage, String failMessage) {
 
     }

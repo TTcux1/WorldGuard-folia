@@ -9,6 +9,11 @@ dependencies {
     "api"(project(":worldguard-core"))
     "api"(libs.worldedit.bukkit) { isTransitive = false }
     "compileOnly"(libs.commandbook) { isTransitive = false }
+    "compileOnly"(files(
+        rootProject.file("../HyzerWorld/server-plugin-api/build/libs/HyzerCommonsAPI-4.0.jar"),
+        rootProject.file("../HyzerWorld/common/build/libs/common-4.0.jar"),
+    ))
+    "compileOnly"("org.jetbrains.kotlin:kotlin-stdlib:2.2.0")
 
     "compileOnly"(libs.jetbrains.annotations) {
         because("Resolving Spigot annotations")

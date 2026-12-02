@@ -199,6 +199,10 @@ public final class Flags {
 
     public static final RegistryFlag<GameMode> GAME_MODE = register(new RegistryFlag<>("game-mode", GameMode.REGISTRY));
 
+    public static final StateFlag FLY = register(new StateFlag("fly", true));
+    public static final StateFlag CLEAR_INVENTORY = register(new StateFlag("clear-inventory", false));
+    public static final StateFlag FIGHT_SESSION_ON_JOIN = register(new StateFlag("fight-session-on-join", false));
+
     private static final Number[] DELAY_VALUES = {0, 1, 5};
     private static final Number[] VITALS_VALUES = {0, 5, 10, 20};
     private static final Number[] VITALS_MINS = {0, 10};
@@ -220,7 +224,7 @@ public final class Flags {
      *              in a future release. If you depend on the type of this flag, take proper precaution for future breakage.
      */
     @Deprecated
-    public static final StringFlag DENY_MESSAGE = register(new StringFlag("deny-message", "<red>null"));
+    public static final StringFlag DENY_MESSAGE = register(new StringFlag("deny-message", "₹null"));
 //            LegacyComponentSerializer.INSTANCE.serialize(TextComponent.of("").append(TextComponent.of("Hey!",
 //                    TextColor.RED, Sets.newHashSet(TextDecoration.BOLD)))
 //                    .append(TextComponent.of(" Sorry, but you can't %what% here.", TextColor.GRAY)))));

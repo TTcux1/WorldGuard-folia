@@ -59,6 +59,7 @@ import com.sk89q.worldguard.bukkit.listener.WorldGuardWeatherListener;
 import com.sk89q.worldguard.bukkit.listener.WorldGuardWorldListener;
 import com.sk89q.worldguard.bukkit.listener.WorldRulesListener;
 import com.sk89q.worldguard.bukkit.session.BukkitSessionManager;
+import com.sk89q.worldguard.bukkit.session.FightSessionOnJoinFlag;
 import com.sk89q.worldguard.bukkit.util.ClassSourceValidator;
 import com.sk89q.worldguard.bukkit.util.Entities;
 import com.sk89q.worldguard.bukkit.util.Events;
@@ -151,6 +152,9 @@ public class WorldGuardPlugin extends JavaPlugin {
         WorldGuard.getInstance().setPlatform(platform = new BukkitWorldGuardPlatform()); // Initialise WorldGuard
         WorldGuard.getInstance().setup();
         BukkitSessionManager sessionManager = (BukkitSessionManager) platform.getSessionManager();
+        if (getServer().getPluginManager().getPlugin("HyzerCommons") != null) {
+            sessionManager.registerHandler(FightSessionOnJoinFlag.FACTORY, null);
+        }
 
         // Set the proper command injector
         commands.setInjector(new SimpleInjector(WorldGuard.getInstance()));
