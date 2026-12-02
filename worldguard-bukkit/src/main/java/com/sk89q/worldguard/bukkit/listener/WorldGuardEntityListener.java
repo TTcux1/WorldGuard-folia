@@ -19,6 +19,7 @@
 
 package com.sk89q.worldguard.bukkit.listener;
 
+import com.destroystokyo.paper.event.entity.PhantomPreSpawnEvent;
 import com.sk89q.worldedit.bukkit.BukkitAdapter;
 import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldguard.LocalPlayer;
@@ -670,6 +671,29 @@ public class WorldGuardEntityListener extends AbstractListener {
                 && event.getSpawnReason() == SpawnReason.NATURAL) {
             event.setCancelled(true);
             return;
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onPhantomPreSpawn(PhantomPreSpawnEvent event) {
+        Entity spawningEntity = event.getSpawningEntity();
+        if (!getWorldConfig(spawningEntity.getWorld()).useRegions) {
+            return;
+        }
+
+        ApplicableRegionSet set = WorldGuard.getInstance().getPlatform().getRegionContainer().createQuery()
+                .getApplicableRegions(BukkitAdapter.adapt(spawningEntity.getLocation()));
+
+        if (!set.testState(null, Flags.MOB_SPAWNING)) {
+            event.setCancelled(true);
+            event.setShouldAbortSpawn(true);
+            return;
+        }
+
+        Set<com.sk89q.worldedit.world.entity.EntityType> entityTypes = set.queryValue(null, Flags.DENY_SPAWN);
+        if (entityTypes != null && entityTypes.contains(BukkitAdapter.adapt(event.getType()))) {
+            event.setCancelled(true);
+            event.setShouldAbortSpawn(true);
         }
     }
 
