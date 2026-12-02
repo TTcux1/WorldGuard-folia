@@ -50,15 +50,7 @@ import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.block.Action;
-import org.bukkit.event.player.AsyncPlayerChatEvent;
-import org.bukkit.event.player.PlayerCommandPreprocessEvent;
-import org.bukkit.event.player.PlayerGameModeChangeEvent;
-import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.event.player.PlayerItemHeldEvent;
-import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.event.player.PlayerLoginEvent;
-import org.bukkit.event.player.PlayerRespawnEvent;
-import org.bukkit.event.player.PlayerTeleportEvent;
+import org.bukkit.event.player.*;
 import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
 import org.bukkit.inventory.ItemStack;
 
@@ -134,7 +126,7 @@ public class WorldGuardPlayerListener extends AbstractListener {
 
         Events.fire(new ProcessPlayerEvent(player));
         WorldGuard.getInstance().getExecutorService().submit(() ->
-            WorldGuard.getInstance().getProfileCache().put(new Profile(player.getUniqueId(), player.getName())));
+                WorldGuard.getInstance().getProfileCache().put(new Profile(player.getUniqueId(), player.getName())));
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -154,7 +146,7 @@ public class WorldGuardPlayerListener extends AbstractListener {
             }
 
             boolean anyRemoved = false;
-            for (Iterator<Player> i = event.getRecipients().iterator(); i.hasNext();) {
+            for (Iterator<Player> i = event.getRecipients().iterator(); i.hasNext(); ) {
                 Player rPlayer = i.next();
                 LocalPlayer rLocal = getPlugin().wrapPlayer(rPlayer);
                 if (!query.testState(rLocal.getLocation(), rLocal, Flags.RECEIVE_CHAT)) {
@@ -187,7 +179,7 @@ public class WorldGuardPlayerListener extends AbstractListener {
 
             if (!hostname.equals(hostKey)
                     && !(cfg.hostKeysAllowFMLClients &&
-                            (hostname.equals(hostKey + "\u0000FML\u0000") || hostname.equals(hostKey + "\u0000FML2\u0000")))) {
+                    (hostname.equals(hostKey + "\u0000FML\u0000") || hostname.equals(hostKey + "\u0000FML2\u0000")))) {
                 event.disallow(PlayerLoginEvent.Result.KICK_OTHER,
                         "You did not join with the valid host key!");
                 log.warning("WorldGuard host key check: " +
@@ -202,6 +194,41 @@ public class WorldGuardPlayerListener extends AbstractListener {
         }
     }
 
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onPlayerConsume(PlayerItemConsumeEvent event) {
+        Player player = event.getPlayer();
+        ItemStack item = event.getItem();
+
+        if (item.getType() == Material.CHORUS_FRUIT) {
+            LocalPlayer localPlayer = getPlugin().wrapPlayer(player);
+            RegionQuery query = WorldGuard.getInstance().getPlatform().getRegionContainer().createQuery();
+            ApplicableRegionSet setFrom = query.getApplicableRegions(localPlayer.getLocation());
+
+            if (!setFrom.testState(localPlayer, Flags.EAT_CHORUS_FRUIT)) {
+                String message = getConfig().denyEat;
+                RegionProtectionListener.componentFormatAndSendDenyMessage(player, message);
+                event.setCancelled(true);
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onPlayerMove(PlayerMoveEvent event) {
+        Player player = event.getPlayer();
+
+        LocalPlayer localPlayer = getPlugin().wrapPlayer(player);
+        RegionQuery query = WorldGuard.getInstance().getPlatform().getRegionContainer().createQuery();
+        ApplicableRegionSet setFrom = query.getApplicableRegions(localPlayer.getLocation());
+
+        if (!setFrom.testState(localPlayer, Flags.FLY)) {
+            if (player.isFlying() && !player.hasPermission("worldguard.bypass.flag.fly")) {
+                String message = getConfig().denyFly;
+                RegionProtectionListener.componentFormatAndSendDenyMessage(player, message);
+                player.setAllowFlight(false);
+            }
+        }
+    }
+
     @EventHandler(priority = EventPriority.HIGH)
     public void onPlayerInteract(PlayerInteractEvent event) {
         Player player = event.getPlayer();
@@ -211,6 +238,20 @@ public class WorldGuardPlayerListener extends AbstractListener {
             handleBlockRightClick(event);
         } else if (event.getAction() == Action.PHYSICAL) {
             handlePhysicalInteract(event);
+        }
+
+        ItemStack item = player.getInventory().getItemInMainHand();
+        if (item.getType() == Material.ENDER_PEARL) {
+            LocalPlayer localPlayer = getPlugin().wrapPlayer(player);
+            RegionQuery query = WorldGuard.getInstance().getPlatform().getRegionContainer().createQuery();
+            ApplicableRegionSet setFrom = query.getApplicableRegions(localPlayer.getLocation());
+
+            if (!setFrom.testState(localPlayer, Flags.ENDERPEARL)) {
+                String message = getConfig().denyUseItem;
+                RegionProtectionListener.componentFormatAndSendDenyMessage(player, message);
+                event.setCancelled(true);
+                return;
+            }
         }
 
         ConfigurationManager cfg = getConfig();
@@ -226,6 +267,7 @@ public class WorldGuardPlayerListener extends AbstractListener {
             }
         }
     }
+
 
     /**
      * Called when a player right clicks a block.
@@ -268,7 +310,7 @@ public class WorldGuardPlayerListener extends AbstractListener {
                     player.sendMessage(ChatColor.YELLOW + "Can you build? " + (set.testState(localPlayer, Flags.BUILD) ? "Yes" : "No"));
 
                     StringBuilder str = new StringBuilder();
-                    for (Iterator<ProtectedRegion> it = set.iterator(); it.hasNext();) {
+                    for (Iterator<ProtectedRegion> it = set.iterator(); it.hasNext(); ) {
                         str.append(it.next().getId());
                         if (it.hasNext()) {
                             str.append(", ");
@@ -349,6 +391,7 @@ public class WorldGuardPlayerListener extends AbstractListener {
         }
     }
 
+    @Deprecated(since = "not implement on folia")
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onPlayerTeleport(PlayerTeleportEvent event) {
         if (event.getTo() == null) {
@@ -390,10 +433,10 @@ public class WorldGuardPlayerListener extends AbstractListener {
                 if (!WorldGuard.getInstance().getPlatform().getSessionManager().hasBypass(localPlayer, localPlayer.getWorld())) {
                     boolean cancel = false;
                     String message = null;
-                    if (!setFrom.testState(localPlayer, Flags.CHORUS_TELEPORT)) {
+                    if (!setFrom.testState(localPlayer, Flags.EAT_CHORUS_FRUIT)) {
                         cancel = true;
                         message = setFrom.queryValue(localPlayer, Flags.EXIT_DENY_MESSAGE);
-                    } else if (!set.testState(localPlayer, Flags.CHORUS_TELEPORT)) {
+                    } else if (!set.testState(localPlayer, Flags.EAT_CHORUS_FRUIT)) {
                         cancel = true;
                         message = set.queryValue(localPlayer, Flags.ENTRY_DENY_MESSAGE);
                     }

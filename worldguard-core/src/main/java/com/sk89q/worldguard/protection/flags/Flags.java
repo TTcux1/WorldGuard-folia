@@ -104,6 +104,7 @@ public final class Flags {
 
     // mob spawning related
     public static final StateFlag MOB_SPAWNING = register(new StateFlag("mob-spawning", true));
+    public static final StateFlag FLY = register(new StateFlag("fly", true));
     public static final SetFlag<EntityType> DENY_SPAWN = register(new SetFlag<>("deny-spawn", new RegistryFlag<>(null, EntityType.REGISTRY)));
 
     // block dynamics
@@ -167,7 +168,7 @@ public final class Flags {
     public static final StateFlag EXIT_VIA_TELEPORT = register(new StateFlag("exit-via-teleport", true));
 
     public static final StateFlag ENDERPEARL = register(new StateFlag("enderpearl", true));
-    public static final StateFlag CHORUS_TELEPORT = register(new StateFlag("chorus-fruit-teleport", true));
+    public static final StateFlag EAT_CHORUS_FRUIT = register(new StateFlag("eat-chorus-fruit", true));
 
     /**
      * @deprecated The type of this flag will change from a StringFlag to a ComponentFlag to support JSON text
